@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIRC 2027 — Narayanganj Ideal School Robotics and AI Club</title>
+  <link rel="icon" type="image/png" href="logos/nirc_logo_official.png" />
+  <link rel="stylesheet" href="web_assets/fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #060918;
+      --bg-2: #0C122B;
+      --surface: rgba(15, 22, 52, 0.78);
+      --surface-solid: #0F1634;
+      --border: rgba(148, 163, 255, 0.20);
+      --border-glow: rgba(139, 92, 246, 0.52);
+      --text: #F4F7FF;
+      --muted: #A9B8DF;
+      --cyan: #22D3EE;
+      --violet: #8B5CF6;
+      --pink: #EC4899;
+      --gold: #FACC15;
+      --grad: linear-gradient(135deg, #22D3EE 0%, #8B5CF6 52%, #EC4899 100%);
+      --grad-gold: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      --radius: 20px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', 'Hind Siliguri', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      overflow-x: hidden;
+    }
+
+    /* Ambient cosmic grid & orbs */
+    .bg-fx {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.15), transparent 44%),
+        var(--bg);
+    }
+    .bg-fx::before {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 50% 35%, #000 30%, transparent 82%);
+    }
+
+    .bn { font-family: 'Hind Siliguri', 'Baloo Da 2', 'Segoe UI', sans-serif; }
+    .grad-text {
+      background: var(--grad);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .container { width: min(100% - 40px, var(--max)); margin: 0 auto; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 9, 24, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; height: 74px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--text); font-weight: 800;
+    }
+    .brand img {
+      width: 42px; height: 42px; border-radius: 10px;
+      object-fit: cover; border: 1px solid var(--border-glow);
+      background: #0A0D24;
+    }
+    .brand-title { font-size: 1.25rem; letter-spacing: 0.06em; line-height: 1; }
+    .brand-sub { font-size: 0.70rem; color: var(--muted); letter-spacing: 0.04em; margin-top: 2px; }
+
+    .nav-links { display: flex; align-items: center; gap: 22px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: 0.94rem; font-weight: 600;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: #FFFFFF; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lang-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .menu-btn {
+      display: none; background: transparent; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 1.2rem; cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 12px; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-primary {
+      color: #FFFFFF; background: var(--grad);
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.36);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(236, 72, 153, 0.44); }
+    .btn-outline {
+      color: var(--text); background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+    }
+    .btn-outline:hover { background: rgba(139, 92, 246, 0.22); transform: translateY(-2px); }
+    .btn-sm { padding: 8px 16px; font-size: 0.86rem; border-radius: 10px; }
+
+    /* Hero */
+    .hero { padding: 64px 0 46px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 44px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 16px 6px 7px; border-radius: 999px;
+      background: rgba(15, 22, 52, 0.88); border: 1px solid rgba(34, 211, 238, 0.42);
+      font-size: 0.84rem; font-weight: 700; color: #E0F2FE; margin-bottom: 18px;
+    }
+    .hero-badge img { width: 28px; height: 28px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+      font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 14px;
+    }
+    .hero .hero-bn {
+      font-family: 'Baloo Da 2', 'Hind Siliguri', sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 700; color: #C4B5FD; margin-bottom: 14px;
+    }
+    .hero p {
+      color: var(--muted); font-size: 1.06rem; max-width: 580px; margin-bottom: 26px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .hero-note { font-size: 0.88rem; color: #94A3B8; }
+    .hero-note strong { color: var(--cyan); }
+
+    .hero-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .logo-orb {
+      position: relative; width: min(100%, 370px); aspect-ratio: 1 / 1;
+      border-radius: 34px; padding: 14px;
+      background: linear-gradient(145deg, rgba(34,211,238,0.22), rgba(139,92,246,0.18), rgba(236,72,153,0.22));
+      border: 1px solid rgba(255,255,255,0.20);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 80px rgba(139, 92, 246, 0.30);
+      animation: floatLogo 5.5s ease-in-out infinite;
+    }
+    .logo-orb img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; display: block; }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Stats Strip */
+    .stats {
+      margin: 22px 0 64px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px 20px; text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+    .stat-num { font-size: 2.1rem; font-weight: 900; line-height: 1.1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+
+    /* Section Commons */
+    section { padding: 56px 0; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 36px; }
+    .sec-kicker {
+      display: inline-block; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.85rem, 3.6vw, 2.7rem);
+      font-weight: 900; line-height: 1.16; margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--muted); font-size: 1.02rem; }
+
+    /* Video Showcase */
+    .video-shell {
+      background: var(--surface); border: 1px solid var(--border-glow);
+      border-radius: 26px; padding: 22px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+    .video-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .vtab {
+      padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.18s ease;
+    }
+    .vtab.active { background: var(--grad); color: #fff; border-color: transparent; }
+    .video-shell video {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 16px;
+      background: #000; display: block;
+    }
+    .video-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-top: 16px; color: var(--muted); font-size: 0.92rem;
+    }
+
+    /* Learn Grid */
+    .learn-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+    .learn-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .learn-card:hover {
+      transform: translateY(-5px); border-color: var(--cyan);
+      box-shadow: 0 18px 46px rgba(34, 211, 238, 0.14);
+    }
+    .l-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.65rem;
+      background: linear-gradient(135deg, rgba(34,211,238,0.2), rgba(139,92,246,0.22));
+      border: 1px solid rgba(255,255,255,0.14); margin-bottom: 14px;
+    }
+    .learn-card h3 { font-size: 1.18rem; margin-bottom: 8px; }
+    .learn-card p { color: var(--muted); font-size: 0.94rem; }
+
+    /* Filters */
+    .filters {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 28px;
+    }
+    .filter-btn {
+      padding: 8px 18px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-btn:hover { color: #fff; border-color: var(--cyan); }
+    .filter-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
+
+    /* Achievements Grid */
+    .ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .ach-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      display: flex; flex-direction: column;
+    }
+    .ach-card:hover { transform: translateY(-6px); border-color: var(--gold); }
+    .ach-img {
+      position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0A0E22; cursor: pointer;
+    }
+    .ach-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; display: block; }
+    .ach-card:hover .ach-img img { transform: scale(1.06); }
+    .ach-pill {
+      position: absolute; top: 12px; left: 12px;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      background: rgba(6, 9, 24, 0.86); border: 1px solid rgba(250, 204, 21, 0.65); color: var(--gold);
+    }
+    .ach-pill.intl { border-color: rgba(34, 211, 238, 0.75); color: var(--cyan); }
+    .ach-pill.nat { border-color: rgba(236, 72, 153, 0.75); color: #F9A8D4; }
+    .ach-body { padding: 18px 20px 22px; flex: 1; }
+    .ach-body h3 { font-size: 1.12rem; margin-bottom: 6px; line-height: 1.3; }
+    .ach-body p { color: var(--muted); font-size: 0.90rem; }
+
+    /* Gallery */
+    .gal-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .gal-item {
+      position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); cursor: pointer; background: #0A0E22;
+    }
+    .gal-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; display: block; }
+    .gal-item:hover img { transform: scale(1.07); }
+    .gal-cap {
+      position: absolute; inset: auto 0 0 0; padding: 26px 12px 10px;
+      background: linear-gradient(transparent, rgba(6, 9, 24, 0.92));
+      font-size: 0.82rem; font-weight: 700; color: #FFFFFF;
+    }
+
+    /* Join Section */
+    .join-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border-glow);
+      border-radius: 24px; padding: 30px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.88rem; font-weight: 700; color: #E2E8F0; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: rgba(6, 9, 24, 0.78); color: var(--text);
+      border: 1px solid var(--border); font-family: inherit; font-size: 0.95rem;
+      transition: border-color 0.18s ease;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    textarea { min-height: 88px; resize: vertical; }
+
+    .tracks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .track-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      font-size: 0.84rem; font-weight: 600; color: var(--muted); user-select: none;
+    }
+    .track-chip input { width: auto; accent-color: var(--pink); }
+
+    .success-box {
+      display: none; margin-top: 18px; padding: 18px 20px; border-radius: 16px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #D1FAE5; font-size: 0.94rem;
+    }
+    .success-box.show { display: block; }
+
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 26px; margin-bottom: 18px;
+    }
+    .info-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .info-card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
+    .fb-link-box {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px; border-radius: 14px; text-decoration: none;
+      background: rgba(24, 119, 242, 0.16); border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #FFFFFF; font-weight: 700; transition: transform 0.18s ease;
+    }
+    .fb-link-box:hover { transform: translateY(-2px); }
+    .fb-f {
+      width: 34px; height: 34px; border-radius: 50%; background: #1877F2;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999; display: none;
+      align-items: center; justify-content: center; flex-direction: column;
+      background: rgba(4, 6, 18, 0.92); backdrop-filter: blur(8px); padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 1100px); max-height: 78vh;
+      border-radius: 18px; border: 2px solid var(--border-glow);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.75);
+    }
+    .lb-cap { margin-top: 14px; font-size: 1rem; font-weight: 700; color: #E2E8F0; text-align: center; }
+    .lb-close {
+      position: absolute; top: 20px; right: 26px; width: 44px; height: 44px;
+      border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(15, 22, 52, 0.85); color: #fff; font-size: 1.4rem; cursor: pointer;
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Footer */
+    footer {
+      margin-top: 40px; padding: 34px 0 42px;
+      border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.9rem;
+    }
+    footer a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid, .join-grid { grid-template-columns: 1fr; }
+      .hero-visual { order: -1; }
+      .logo-orb { width: 260px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .learn-grid, .ach-grid { grid-template-columns: repeat(2, 1fr); }
+      .gal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none; position: absolute; top: 74px; left: 0; right: 0;
+        flex-direction: column; background: rgba(6, 9, 24, 0.96);
+        padding: 20px; border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .menu-btn { display: inline-flex; }
+      .learn-grid, .ach-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-fx"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#home">
+        <img src="logos/nirc_logo_official.png" alt="NIRC Logo" />
+        <div>
+          <div class="brand-title">NIRC</div>
+          <div class="brand-sub">NIS Robotics &amp; AI Club</div>
+        </div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#video" data-en="Video" data-bn="ভিডিও">Video</a></li>
+        <li><a href="#learn" data-en="What We Build" data-bn="কী শিখবে">What We Build</a></li>
+        <li><a href="#achievements" data-en="Achievements" data-bn="অর্জন">Achievements</a></li>
+        <li><a href="#gallery" data-en="Gallery" data-bn="গ্যালারি">Gallery</a></li>
+        <li><a href="#join" data-en="Join 2027" data-bn="যোগ দাও">Join 2027</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" type="button">বাংলা</button>
+        <a class="btn btn-primary btn-sm" href="#join" data-en="Join Now" data-bn="রেজিস্ট্রেশন">Join Now</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">
+            <img src="web_assets/img/school_logo.jpg" alt="NIS School Logo" />
+            <span data-en="Narayanganj Ideal School • Official Club 2027" data-bn="নারায়ণগঞ্জ আইডিয়াল স্কুল • অফিসিয়াল ক্লাব ২০২৭">Narayanganj Ideal School • Official Club 2027</span>
+          </div>
+          <h1 data-en="Build Robots.<br/><span class='grad-text'>Master AI.</span><br/>Conquer the World." data-bn="নিজের হাতে রোবট বানাও।<br/><span class='grad-text'>AI শেখো।</span><br/>বিশ্বমঞ্চে জয় করো।">Build Robots.<br/><span class="grad-text">Master AI.</span><br/>Conquer the World.</h1>
+          <div class="hero-bn">নারায়ণগঞ্জ আইডিয়াল স্কুল রোবটিক্স এন্ড এআই ক্লাব</div>
+          <p data-en="Open to all students from Class 1 to 10. Learn Arduino, electronics, Robo Soccer, Sumo Robots, coding, and real-world AI projects — and represent Bangladesh on national and international stages." data-bn="ক্লাস ১ থেকে ১০-এর সকল শিক্ষার্থীর জন্য উন্মুক্ত। হাতে-কলমে শেখো Arduino, ইলেকট্রনিক্স, Robo Soccer, Sumo Robot, কোডিং ও আধুনিক AI প্রজেক্ট — আর জাতীয় ও আন্তর্জাতিক মঞ্চে তুলে ধরো বাংলাদেশকে।">Open to all students from Class 1 to 10. Learn Arduino, electronics, Robo Soccer, Sumo Robots, coding, and real-world AI projects — and represent Bangladesh on national and international stages.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#join" data-en="Join NIRC 2027 →" data-bn="NIRC ২০২৭-এ যোগ দাও →">Join NIRC 2027 →</a>
+            <a class="btn btn-outline" href="#video" data-en="▶ Watch Recruitment Video" data-bn="▶ রিক্রুটমেন্ট ভিডিও দেখো">▶ Watch Recruitment Video</a>
+          </div>
+          <div class="hero-note">
+            <span data-en="Official Page:" data-bn="অফিসিয়াল পেজ:">Official Page:</span>
+            <a href="https://facebook.com/nircfornis" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700;text-decoration:none;">facebook.com/nircfornis</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="logo-orb">
+            <img src="logos/nirc_logo_official.png" alt="Official NIRC 2027 Emblem" />
+          </div>
+        </div>
+      </div>
+
+      <div class="stats reveal">
+        <div class="stat-card">
+          <div class="stat-num grad-text">3×</div>
+          <div class="stat-label" data-en="Hat-Trick Divisional Champion" data-bn="টানা ৩ বার বিভাগীয় চ্যাম্পিয়ন">Hat-Trick Divisional Champion</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num grad-text">20+</div>
+          <div class="stat-label" data-en="Countries • WICE Malaysia Silver" data-bn="দেশের মাঝে মালয়েশিয়ায় সিলভার">Countries • WICE Malaysia Silver</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num grad-text">1–10</div>
+          <div class="stat-label" data-en="Classes Eligible to Join" data-bn="ক্লাসের সবাই যোগ দিতে পারবে">Classes Eligible to Join</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num grad-text">30+</div>
+          <div class="stat-label" data-en="Active Club Innovators" data-bn="সক্রিয় রোবটিক্স সদস্য">Active Club Innovators</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Featured Video -->
+  <section id="video">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Official Recruitment Film" data-bn="অফিসিয়াল প্রোমো ভিডিও">Official Recruitment Film</span>
+        <h2 data-en="Experience the <span class='grad-text'>NIRC 2027</span> Spirit" data-bn="দেখে নাও <span class='grad-text'>NIRC ২০২৭</span>-এর ঝলক">Experience the <span class="grad-text">NIRC 2027</span> Spirit</h2>
+        <p data-en="Watch our full HD Bangla recruitment video featuring real robots, national & international victories, and our animated logo outro." data-bn="দেখো আমাদের রিক্রুটমেন্ট ভিডিও — আসল রোবট, জাতীয় ও আন্তর্জাতিক অর্জন এবং অ্যানিমেটেড লোগো আউটরোসহ।">Watch our full HD Bangla recruitment video featuring real robots, national &amp; international victories, and our animated logo outro.</p>
+      </div>
+      <div class="video-shell reveal" style="text-align:center;padding:56px 28px;">
+        <img src="logos/nirc_logo_official.png" alt="NIRC Logo" style="width:128px;height:128px;border-radius:26px;border:2px solid var(--border-glow);box-shadow:0 18px 50px rgba(139,92,246,0.35);margin-bottom:20px;" />
+        <h3 style="font-size:1.65rem;font-weight:900;margin-bottom:10px;" data-en="Recruitment Video Coming Soon!" data-bn="রিক্রুটমেন্ট ভিডিও খুব শীঘ্রই আসছে!">Recruitment Video Coming Soon!</h3>
+        <p style="color:var(--muted);max-width:560px;margin:0 auto 24px;" data-en="Our full HD Bangla recruitment film is getting ready for launch. Follow our official Facebook page to watch it first!" data-bn="আমাদের Full HD বাংলা রিক্রুটমেন্ট ভিডিওটি খুব শীঘ্রই এখানে যুক্ত করা হবে। সবার আগে দেখতে আমাদের ফেসবুক পেজে যুক্ত থাকো!">Our full HD Bangla recruitment film is getting ready for launch. Follow our official Facebook page to watch it first!</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+          <a class="btn btn-primary" href="https://facebook.com/nircfornis" target="_blank" rel="noopener" data-en="Follow facebook.com/nircfornis →" data-bn="facebook.com/nircfornis ফলো করো →">Follow facebook.com/nircfornis →</a>
+          <a class="btn btn-outline" href="#achievements" data-en="Explore Achievements ↓" data-bn="অর্জনগুলো দেখো ↓">Explore Achievements ↓</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What You Will Build -->
+  <section id="learn">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Hands-On Curriculum" data-bn="হাতে-কলমে শেখা">Hands-On Curriculum</span>
+        <h2 data-en="What You Will <span class='grad-text'>Build &amp; Master</span>" data-bn="এখানে যা যা <span class='grad-text'>শিখবে ও বানাবে</span>">What You Will <span class="grad-text">Build &amp; Master</span></h2>
+        <p data-en="From complete beginners to international competitors — we guide every student step by step." data-bn="একদম নতুন থেকে আন্তর্জাতিক প্রতিযোগী — প্রতিটি শিক্ষার্থীকে ধাপে ধাপে শেখানো হয়।">From complete beginners to international competitors — we guide every student step by step.</p>
+      </div>
+      <div class="learn-grid reveal">
+        <div class="learn-card">
+          <div class="l-icon">⚡</div>
+          <h3 data-en="Arduino &amp; Electronics" data-bn="Arduino ও ইলেকট্রনিক্স">Arduino &amp; Electronics</h3>
+          <p data-en="Master microcontrollers, breadboards, motors, power systems, and practical circuit building." data-bn="মাইক্রোকন্ট্রোলার, সার্কিট, মোটর ও স্মার্ট ইলেকট্রনিক্স ব্যবহার করে বাস্তব প্রজেক্ট তৈরি।">Master microcontrollers, breadboards, motors, power systems, and practical circuit building.</p>
+        </div>
+        <div class="learn-card">
+          <div class="l-icon">📡</div>
+          <h3 data-en="Smart Sensors" data-bn="স্মার্ট সেন্সর">Smart Sensors</h3>
+          <p data-en="Build intelligent systems using Ultrasonic, IR, health monitoring, and environmental sensors." data-bn="Ultrasonic, IR, হেলথ ও পরিবেশ সেন্সর ব্যবহার করে স্বয়ংক্রিয় সিস্টেম তৈরি।">Build intelligent systems using Ultrasonic, IR, health monitoring, and environmental sensors.</p>
+        </div>
+        <div class="learn-card">
+          <div class="l-icon">⚽</div>
+          <h3 data-en="Robo Soccer &amp; Sumo" data-bn="Robo Soccer ও Sumo">Robo Soccer &amp; Sumo</h3>
+          <p data-en="Design fast, battle-ready competition robots — Soccer bots, Sumo robots, and Humanoid prototypes." data-bn="প্রতিযোগিতার জন্য দ্রুতগতির Robo Soccer, Sumo Robot ও Humanoid প্রোটোটাইপ তৈরি।">Design fast, battle-ready competition robots — Soccer bots, Sumo robots, and Humanoid prototypes.</p>
+        </div>
+        <div class="learn-card">
+          <div class="l-icon">🧠</div>
+          <h3 data-en="AI &amp; Real-World Projects" data-bn="AI ও বাস্তব প্রজেক্ট">AI &amp; Real-World Projects</h3>
+          <p data-en="Create Rescue Bots, Medical Bots, Hydro Help, and AI solutions that solve real human problems." data-bn="Rescue Bot, Medical Bot, Hydro Help ও বাস্তব সমস্যার সমাধানে আধুনিক AI প্রজেক্ট।">Create Rescue Bots, Medical Bots, Hydro Help, and AI solutions that solve real human problems.</p>
+        </div>
+        <div class="learn-card">
+          <div class="l-icon">💻</div>
+          <h3 data-en="Coding &amp; Programming" data-bn="কোডিং ও প্রোগ্রামিং">Coding &amp; Programming</h3>
+          <p data-en="Learn C/C++ for Arduino, Python basics, logic building, and problem solving for Olympiads." data-bn="Arduino-র জন্য C/C++, Python-এর ভিত্তি এবং অলিম্পিয়াডের জন্য প্রবলেম সলভিং।">Learn C/C++ for Arduino, Python basics, logic building, and problem solving for Olympiads.</p>
+        </div>
+        <div class="learn-card">
+          <div class="l-icon">🎓</div>
+          <h3 data-en="Workshops &amp; Seminars" data-bn="ওয়ার্কশপ ও সেমিনার">Workshops &amp; Seminars</h3>
+          <p data-en="Regular training by Bangladesh Robot Olympiad &amp; RoboBee Innovators, plus NIS Science Fairs." data-bn="বাংলাদেশ রোবট অলিম্পিয়াড ও RoboBee Innovators-এর নিয়মিত ট্রেনিং ও স্কুল সায়েন্স ফেয়ার।">Regular training by Bangladesh Robot Olympiad &amp; RoboBee Innovators, plus NIS Science Fairs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Achievements -->
+  <section id="achievements">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Hall of Champions" data-bn="সাফল্যের গল্প">Hall of Champions</span>
+        <h2 data-en="Our Club's <span class='grad-text'>Proud Achievements</span>" data-bn="আমাদের ক্লাবের শিক্ষার্থীদের <span class='grad-text'>গর্বের অর্জন</span>">Our Club's <span class="grad-text">Proud Achievements</span></h2>
+        <p data-en="Our students proudly bring trophies and medals home from divisional, national, and global arenas." data-bn="বিভাগীয়, জাতীয় ও আন্তর্জাতিক মঞ্চ থেকে আমাদের ক্লাবের শিক্ষার্থীরা জিতে এনেছে অসংখ্য ট্রফি ও মেডেল।">Our students proudly bring trophies and medals home from divisional, national, and global arenas.</p>
+      </div>
+
+      <div class="filters" id="achFilters">
+        <button class="filter-btn active" type="button" data-filter="all" data-en="All" data-bn="সব">All</button>
+        <button class="filter-btn" type="button" data-filter="intl" data-en="International" data-bn="আন্তর্জাতিক">International</button>
+        <button class="filter-btn" type="button" data-filter="nat" data-en="National" data-bn="জাতীয়">National</button>
+        <button class="filter-btn" type="button" data-filter="div" data-en="Divisional" data-bn="বিভাগীয়">Divisional</button>
+      </div>
+
+      <div class="ach-grid reveal" id="achGrid">
+        <article class="ach-card" data-cat="intl">
+          <div class="ach-img" data-cap="WICE 2026 International Round (Malaysia) — Silver Medal with Hydro Help">
+            <img src="web_assets/img/malaysia_silver.jpg" alt="WICE 2026 Malaysia Silver Medal" />
+            <span class="ach-pill intl">International</span>
+          </div>
+          <div class="ach-body">
+            <h3>WICE 2026 Malaysia — Silver Medal</h3>
+            <p data-en="Won Silver Medal among 20+ countries with project Hydro Help, proudly representing Bangladesh." data-bn="২০টিরও বেশি দেশের মাঝে Hydro Help প্রজেক্ট নিয়ে বাংলাদেশের জন্য গৌরবের Silver Medal অর্জন।">Won Silver Medal among 20+ countries with project Hydro Help, proudly representing Bangladesh.</p>
+          </div>
+        </article>
+
+        <article class="ach-card" data-cat="intl">
+          <div class="ach-img" data-cap="FIRSO Robo Sumo — Gold Medal & Qualified for Italy">
+            <img src="web_assets/img/firso_gold.jpg" alt="FIRSO Robo Sumo Gold Medal" />
+            <span class="ach-pill intl">International</span>
+          </div>
+          <div class="ach-body">
+            <h3>FIRSO Robo Sumo — Gold &amp; Italy Bound</h3>
+            <p data-en="Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round." data-bn="Robo Sumo-তে চ্যাম্পিয়ন হয়ে ইতালির আন্তর্জাতিক রাউন্ডে অংশগ্রহণের গৌরবময় যোগ্যতা অর্জন।">Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round.</p>
+          </div>
+        </article>
+
+        <article class="ach-card" data-cat="nat">
+          <div class="ach-img" data-cap="WICE 2026 National Round — Champion">
+            <img src="web_assets/img/wice_national.jpg" alt="WICE 2026 National Champion" />
+            <span class="ach-pill nat">National</span>
+          </div>
+          <div class="ach-body">
+            <h3>WICE 2026 — National Champion</h3>
+            <p data-en="Elected National Champion at WICE 2026 before advancing to the international finals in Malaysia." data-bn="মালয়েশিয়ায় যাওয়ার আগে WICE 2026 জাতীয় রাউন্ডে চ্যাম্পিয়ন হওয়ার কৃতিত্ব।">Elected National Champion at WICE 2026 before advancing to the international finals in Malaysia.</p>
+          </div>
+        </article>
+
+        <article class="ach-card" data-cat="nat">
+          <div class="ach-img" data-cap="NRC-26 at IUBAT — National Robotics Championship Winner">
+            <img src="web_assets/img/nrc26_stage.jpg" alt="NRC-26 Champion IUBAT" />
+            <span class="ach-pill nat">National</span>
+          </div>
+          <div class="ach-body">
+            <h3>NRC-26 (IUBAT) — Champion</h3>
+            <p data-en="Captured the championship trophy at the National Robotics Championship 2026 hosted at IUBAT." data-bn="IUBAT-এ আয়োজিত জাতীয় রোবটিক্স চ্যাম্পিয়নশিপ NRC-26-এ চ্যাম্পিয়ন ট্রফি অর্জন।">Captured the championship trophy at the National Robotics Championship 2026 hosted at IUBAT.</p>
+          </div>
+        </article>
+
+        <article class="ach-card" data-cat="nat">
+          <div class="ach-img" data-cap="Gregory Innovation Carnival — Champion & Mini Shark Tank">
+            <img src="web_assets/img/gregory_sharktank.jpg" alt="Gregory Mini Shark Tank Champion" />
+            <span class="ach-pill nat">National</span>
+          </div>
+          <div class="ach-body">
+            <h3>Gregory Carnival — Mini Shark Tank</h3>
+            <p data-en="Won Champion title in both the carnival robotics challenge and the Mini Shark Tank innovation pitch." data-bn="গ্রেগরি কার্নিভালে চ্যাম্পিয়ন ও Mini Shark Tank প্রজেক্ট পিচে দারুণ বিজয়।">Won Champion title in both the carnival robotics challenge and the Mini Shark Tank innovation pitch.</p>
+          </div>
+        </article>
+
+        <article class="ach-card" data-cat="div">
+          <div class="ach-img" data-cap="Giasuddin Islamic Model College Science Carnival — 3× Champion (2024–2026)">
+            <img src="web_assets/img/giasuddin_stage.jpg" alt="Giasuddin 3x Hat-Trick Champion" />
+            <span class="ach-pill">Divisional</span>
+          </div>
+          <div class="ach-body">
+            <h3>Giasuddin Carnival — 3× Champion</h3>
+            <p data-en="Achieved a historic hat-trick championship from 2024 to 2026 in the divisional project category." data-bn="২০২৪ থেকে ২০২৬ পর্যন্ত টানা তিনবার হ্যাটট্রিক চ্যাম্পিয়ন হওয়ার অনন্য রেকর্ড।">Achieved a historic hat-trick championship from 2024 to 2026 in the divisional project category.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Life at NIRC" data-bn="ক্লাবের মুহূর্তগুলো">Life at NIRC</span>
+        <h2 data-en="Workshops, Fairs &amp; <span class='grad-text'>Campus Moments</span>" data-bn="ওয়ার্কশপ, সায়েন্স ফেয়ার ও <span class='grad-text'>ক্যাম্পাস মুহূর্ত</span>">Workshops, Fairs &amp; <span class="grad-text">Campus Moments</span></h2>
+        <p data-en="Click any photo to view it full screen." data-bn="বড় করে দেখতে যেকোনো ছবিতে ক্লিক করো।">Click any photo to view it full screen.</p>
+      </div>
+      <div class="gal-grid reveal">
+        <div class="gal-item" data-cap="Our School Campus — Narayanganj Ideal School"><img src="web_assets/img/school_gate.jpg" alt="School Gate" /><div class="gal-cap">NIS Campus</div></div>
+        <div class="gal-item" data-cap="BdRO Expert Workshop at NIS"><img src="web_assets/img/bdro_workshop.jpg" alt="BdRO Workshop" /><div class="gal-cap">BdRO Workshop</div></div>
+        <div class="gal-item" data-cap="RoboBee Innovators Seminar"><img src="web_assets/img/robobee_seminar.jpg" alt="RoboBee Seminar" /><div class="gal-cap">RoboBee Seminar</div></div>
+        <div class="gal-item" data-cap="Hands-on Arduino Practice"><img src="web_assets/img/hands_on_arduino.jpg" alt="Arduino Practice" /><div class="gal-cap">Arduino Lab</div></div>
+        <div class="gal-item" data-cap="Rescue & Medical Bots Pitch"><img src="web_assets/img/rescue_medical_pitch.jpg" alt="Rescue Medical Pitch" /><div class="gal-cap">Rescue &amp; Medical Bots</div></div>
+        <div class="gal-item" data-cap="Our Competition Robots Lineup"><img src="web_assets/img/robots_lineup.jpg" alt="Robots Lineup" /><div class="gal-cap">Robots Lineup</div></div>
+        <div class="gal-item" data-cap="Divisional Trophies & Victory"><img src="web_assets/img/divisional_trophies.jpg" alt="Trophies" /><div class="gal-cap">Hat-Trick Trophies</div></div>
+        <div class="gal-item" data-cap="Global Friends — WICE 2026 Malaysia"><img src="web_assets/img/malaysia_friends1.jpg" alt="Malaysia Friends" /><div class="gal-cap">Malaysia Friends</div></div>
+        <div class="gal-item" data-cap="NIS Science Fair Team"><img src="web_assets/img/science_fair_team.jpg" alt="Science Fair Team" /><div class="gal-cap">Science Fair Team</div></div>
+        <div class="gal-item" data-cap="IRO Bangladesh Open 2026"><img src="web_assets/img/iro_banner_students.jpg" alt="IRO Students" /><div class="gal-cap">IRO Open 2026</div></div>
+        <div class="gal-item" data-cap="FIRSO Champion Team"><img src="web_assets/img/firso_team.jpg" alt="FIRSO Team" /><div class="gal-cap">FIRSO Team</div></div>
+        <div class="gal-item" data-cap="The NIRC Family — Together!"><img src="web_assets/img/nirc_big_group.jpg" alt="NIRC Family" /><div class="gal-cap">NIRC Family</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join / Registration -->
+  <section id="join">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Recruitment 2027" data-bn="সদস্য রেজিস্ট্রেশন ২০২৭">Recruitment 2027</span>
+        <h2 data-en="Ready to Join <span class='grad-text'>NIRC 2027?</span>" data-bn="আজই যোগ দাও <span class='grad-text'>NIRC ২০২৭-এ!</span>">Ready to Join <span class="grad-text">NIRC 2027?</span></h2>
+        <p data-en="Fill out your interest form below or message us directly on our official Facebook page." data-bn="নিচের ফর্মটি পূরণ করো অথবা সরাসরি আমাদের অফিসিয়াল ফেসবুক পেজে যোগাযোগ করো।">Fill out your interest form below or message us directly on our official Facebook page.</p>
+      </div>
+
+      <div class="join-grid reveal">
+        <div class="panel">
+          <form id="joinForm" novalidate>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="sName" data-en="Student Full Name *" data-bn="শিক্ষার্থীর পুরো নাম *">Student Full Name *</label>
+                <input id="sName" type="text" required placeholder="e.g., Iftakhar Mahmood Rohan" />
+              </div>
+              <div class="field">
+                <label for="sClass" data-en="Class (1–10) *" data-bn="শ্রেণি (১–১০) *">Class (1–10) *</label>
+                <select id="sClass" required>
+                  <option value="">Select Class</option>
+                  <option value="1">Class 1</option><option value="2">Class 2</option>
+                  <option value="3">Class 3</option><option value="4">Class 4</option>
+                  <option value="5">Class 5</option><option value="6">Class 6</option>
+                  <option value="7">Class 7</option><option value="8">Class 8</option>
+                  <option value="9">Class 9</option><option value="10">Class 10</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sRoll" data-en="Section &amp; Roll" data-bn="শাখা ও রোল">Section &amp; Roll</label>
+                <input id="sRoll" type="text" placeholder="e.g., Section A, Roll 12" />
+              </div>
+              <div class="field full">
+                <label for="sContact" data-en="Phone or Email *" data-bn="মোবাইল নম্বর অথবা ইমেইল *">Phone or Email *</label>
+                <input id="sContact" type="text" required placeholder="e.g., 01XXXXXXXXX" />
+              </div>
+              <div class="field full">
+                <label data-en="What excites you most?" data-bn="কোন বিষয়ে সবচেয়ে বেশি আগ্রহ?">What excites you most?</label>
+                <div class="tracks">
+                  <label class="track-chip"><input type="checkbox" value="Robotics" checked /> Robotics</label>
+                  <label class="track-chip"><input type="checkbox" value="AI Projects" /> AI Projects</label>
+                  <label class="track-chip"><input type="checkbox" value="Arduino" /> Arduino</label>
+                  <label class="track-chip"><input type="checkbox" value="Coding" /> Coding</label>
+                  <label class="track-chip"><input type="checkbox" value="Electronics" /> Electronics</label>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="sNote" data-en="Why do you want to join? (Optional)" data-bn="কেন জয়েন করতে চাও? (ঐচ্ছিক)">Why do you want to join? (Optional)</label>
+                <textarea id="sNote" placeholder="Tell us about a robot or idea you want to build..."></textarea>
+              </div>
+            </div>
+            <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;">
+              <button class="btn btn-primary" type="submit" data-en="Submit Application →" data-bn="আবেদন জমা দাও →">Submit Application →</button>
+              <button class="btn btn-outline" type="button" id="copyBtn" style="display:none;" data-en="Copy Summary" data-bn="তথ্য কপি করো">Copy Summary</button>
+            </div>
+          </form>
+          <div class="success-box" id="successBox"></div>
+        </div>
+
+        <div>
+          <div class="info-card">
+            <h3 data-en="Official Facebook Page" data-bn="অফিসিয়াল ফেসবুক পেজ">Official Facebook Page</h3>
+            <p data-en="Get instant announcements, workshop schedules, competition updates, and direct registration links." data-bn="সকল নোটিশ, ওয়ার্কশপ সময়সূচি, প্রতিযোগিতার আপডেট ও রেজিস্ট্রেশন লিংক পেতে পেজে যুক্ত থাকো।">Get instant announcements, workshop schedules, competition updates, and direct registration links.</p>
+            <a class="fb-link-box" href="https://facebook.com/nircfornis" target="_blank" rel="noopener">
+              <span class="fb-f">f</span>
+              <span>facebook.com/nircfornis</span>
+            </a>
+          </div>
+          <div class="info-card">
+            <h3 data-en="Club Leadership" data-bn="ক্লাব নেতৃত্ব">Club Leadership</h3>
+            <p><strong style="color:#fff;">Iftakhar Mahmood Rohan</strong><br/><span data-en="President, NIRC 2027" data-bn="সভাপতি, NIRC ২০২৭">President, NIRC 2027</span><br/>Narayanganj Ideal School</p>
+            <p style="margin-bottom:0;font-size:0.86rem;color:#94A3B8;" data-en="Note: Applications submitted here are saved locally in your browser so you can copy & send them to our official Facebook page." data-bn="নোট: এখানে পূরণ করা তথ্য তোমার ব্রাউজারে সেভ থাকে — সাবমিট করার পর কপি করে আমাদের ফেসবুক পেজে পাঠিয়ে দিও।">Note: Applications submitted here are saved locally in your browser so you can copy &amp; send them to our official Facebook page.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p><strong>NIRC</strong> — Narayanganj Ideal School Robotics and AI Club · নারায়ণগঞ্জ আইডিয়াল স্কুল রোবটিক্স এন্ড এআই ক্লাব</p>
+      <p style="margin-top:6px;">© 2027 NIRC · <a href="https://facebook.com/nircfornis" target="_blank" rel="noopener">facebook.com/nircfornis</a></p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lb-close" id="lbClose" type="button" aria-label="Close">×</button>
+    <img id="lbImg" src="" alt="" />
+    <div class="lb-cap" id="lbCap"></div>
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+    // Language toggle (EN / BN)
+    let lang = 'en';
+    const langBtn = document.getElementById('langToggle');
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'en' ? 'bn' : 'en';
+      langBtn.textContent = lang === 'en' ? 'বাংলা' : 'English';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-en][data-bn]').forEach(el => {
+        el.innerHTML = el.getAttribute('data-' + lang);
+      });
+    });
+
+    // Video switcher (guard when video placeholder is shown)
+    const player = document.getElementById('mainPlayer');
+    const dlBtn = document.getElementById('dlVideoBtn');
+    if (player && dlBtn) {
+      document.querySelectorAll('.vtab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.vtab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const src = tab.dataset.src;
+          player.src = src;
+          dlBtn.href = src;
+          player.load();
+        });
+      });
+    }
+
+    // Achievement category filter
+    document.querySelectorAll('#achFilters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#achFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('#achGrid .ach-card').forEach(card => {
+          card.style.display = (f === 'all' || card.dataset.cat === f) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // Lightbox for achievements & gallery
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    const openLB = (src, cap) => { lbImg.src = src; lbCap.textContent = cap || ''; lb.classList.add('open'); };
+    document.querySelectorAll('.ach-img, .gal-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const im = el.querySelector('img');
+        if (im) openLB(im.src, el.dataset.cap || im.alt);
+      });
+    });
+    document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+    lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    // Registration form handling (saves locally + copy summary!)
+    const form = document.getElementById('joinForm');
+    const sBox = document.getElementById('successBox');
+    const copyBtn = document.getElementById('copyBtn');
+    let lastSummary = '';
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('sName').value.trim();
+      const cls = document.getElementById('sClass').value;
+      const roll = document.getElementById('sRoll').value.trim() || 'N/A';
+      const contact = document.getElementById('sContact').value.trim();
+      const note = document.getElementById('sNote').value.trim();
+      const tracks = [...form.querySelectorAll('.track-chip input:checked')].map(i => i.value).join(', ') || 'General';
+      if (!name || !cls || !contact) {
+        sBox.className = 'success-box show';
+        sBox.style.borderColor = 'rgba(248,113,113,0.65)';
+        sBox.style.background = 'rgba(239,68,68,0.14)';
+        sBox.style.color = '#FECACA';
+        sBox.innerHTML = lang === 'en'
+          ? 'Please fill in your Name, Class, and Phone/Email.'
+          : 'অনুগ্রহ করে নাম, শ্রেণি এবং মোবাইল নম্বর/ইমেইল পূরণ করো।';
+        return;
+      }
+      lastSummary = `NIRC 2027 Application\nName: ${name}\nClass: ${cls} (${roll})\nContact: ${contact}\nInterests: ${tracks}\nNote: ${note || '-'}`;
+      try {
+        const list = JSON.parse(localStorage.getItem('nirc_2027_apps') || '[]');
+        list.push({ name, cls, roll, contact, tracks, note, at: new Date().toISOString() });
+        localStorage.setItem('nirc_2027_apps', JSON.stringify(list));
+      } catch (_) {}
+      sBox.className = 'success-box show';
+      sBox.style.borderColor = 'rgba(52,211,153,0.55)';
+      sBox.style.background = 'rgba(16,185,129,0.14)';
+      sBox.style.color = '#D1FAE5';
+      sBox.innerHTML = lang === 'en'
+        ? `🎉 <strong>Awesome, ${name}!</strong> Your interest application is ready. Click <strong>Copy Summary</strong> and send it to <a href="https://facebook.com/nircfornis" target="_blank" rel="noopener" style="color:#38BDF8;font-weight:700;">facebook.com/nircfornis</a>!`
+        : `🎉 <strong>দারুণ, ${name}!</strong> তোমার আবেদন প্রস্তুত। <strong>তথ্য কপি করো</strong> বাটনে ক্লিক করে <a href="https://facebook.com/nircfornis" target="_blank" rel="noopener" style="color:#38BDF8;font-weight:700;">facebook.com/nircfornis</a> পেজে পাঠিয়ে দাও!`;
+      copyBtn.style.display = 'inline-flex';
+      form.reset();
+      form.querySelector('.track-chip input[value="Robotics"]').checked = true;
+    });
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        copyBtn.textContent = lang === 'en' ? 'Copied ✓' : 'কপি হয়েছে ✓';
+      } catch (_) {
+        copyBtn.textContent = lang === 'en' ? 'Copy Failed' : 'কপি হয়নি';
+      }
+      setTimeout(() => { copyBtn.textContent = lang === 'en' ? 'Copy Summary' : 'তথ্য কপি করো'; }, 2200);
+    });
+
+    // Scroll reveal animation
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
