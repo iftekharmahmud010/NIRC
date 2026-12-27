@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIRC 2027 — Admin Panel</title>
+  <link rel="icon" type="image/png" href="logos/nirc_logo_official.png" />
+  <link rel="stylesheet" href="web_assets/fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #060918; --surface: #0F1634; --surface2: #141D45;
+      --border: rgba(148, 163, 255, 0.22); --text: #F4F7FF; --muted: #9FB0DC;
+      --cyan: #22D3EE; --violet: #8B5CF6; --pink: #EC4899; --gold: #FACC15;
+      --grad: linear-gradient(135deg, #22D3EE 0%, #8B5CF6 52%, #EC4899 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', 'Hind Siliguri', 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at 12% 10%, rgba(34,211,238,0.12), transparent 38%),
+                  radial-gradient(circle at 88% 12%, rgba(236,72,153,0.12), transparent 38%), var(--bg);
+      color: var(--text); min-height: 100vh; line-height: 1.5;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px;
+      border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: var(--grad); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: min(100%, 420px); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 34px; text-align: center;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+    }
+    .login-card img { width: 76px; height: 76px; border-radius: 18px; margin-bottom: 14px; }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      background: #080C22; color: var(--text); border: 1px solid var(--border);
+      font-family: inherit; font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    textarea { min-height: 74px; resize: vertical; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; }
+
+    /* Dashboard */
+    .app { display: none; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; background: rgba(6,9,24,0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 65px); }
+    .sidebar {
+      padding: 18px 12px; border-right: 1px solid var(--border); background: rgba(10,14,34,0.55);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .tab-btn {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .tab-btn.active { background: var(--surface2); border-color: var(--cyan); color: #fff; }
+
+    .main { padding: 26px; max-width: 1080px; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 4px; }
+    .card h3 { font-size: 1.02rem; margin-bottom: 10px; color: var(--cyan); }
+    .muted { color: var(--muted); font-size: 0.86rem; margin-bottom: 14px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .item-row {
+      display: grid; grid-template-columns: 90px 1fr auto; gap: 14px; align-items: start;
+      padding: 14px; border-radius: 12px; background: rgba(6,9,24,0.55);
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .item-row img { width: 90px; height: 68px; object-fit: cover; border-radius: 8px; background: #000; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99;
+      padding: 12px 20px; border-radius: 12px; background: #065F46; color: #D1FAE5;
+      border: 1px solid #34D399; font-weight: 700; display: none;
+    }
+    .toast.show { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--cyan); font-weight: 800; }
+    .table-wrap { overflow-x: auto; }
+    .note {
+      padding: 12px 14px; border-radius: 12px; background: rgba(250,204,21,0.10);
+      border: 1px solid rgba(250,204,21,0.40); color: #FEF08A; font-size: 0.85rem; margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .tab-btn { white-space: nowrap; width: auto; }
+      .grid2, .grid4 { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <div class="login-wrap" id="loginWrap">
+    <div class="login-card">
+      <img src="logos/nirc_logo_official.png" alt="NIRC Logo" />
+      <h1>NIRC Admin Studio</h1>
+      <p>Enter your Admin Passcode to edit website text, logo, photos, video, committee &amp; view applications.</p>
+      <form id="loginForm">
+        <label for="pinInput" style="text-align:left;">Admin Passcode</label>
+        <input id="pinInput" type="password" placeholder="Default: NIRC2027" style="margin-bottom:14px;" />
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">Unlock Admin Panel →</button>
+      </form>
+      <p id="loginErr" style="color:#FCA5A5;margin-top:10px;margin-bottom:0;font-size:0.84rem;"></p>
+      <p style="margin-top:16px;margin-bottom:0;font-size:0.8rem;"><a href="index.html" style="color:var(--cyan);text-decoration:none;">← Back to Website</a></p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="app" id="adminApp">
+    <div class="topbar">
+      <div class="brand">
+        <img src="logos/nirc_logo_official.png" alt="NIRC" />
+        <span>NIRC 2027 • Admin Panel</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-outline btn-sm" href="index.html" target="_blank">👁 View Website</a>
+        <button class="btn btn-primary btn-sm" id="saveAllBtn" type="button">💾 Save Changes</button>
+        <button class="btn btn-outline btn-sm" id="exportBtn" type="button">⬇ Export site-config.json</button>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">Lock</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="tab-btn active" data-tab="hero">🏠 Hero &amp; Video</button>
+        <button class="tab-btn" data-tab="committee">👥 Committee 2027</button>
+        <button class="tab-btn" data-tab="learn">🤖 Build &amp; Master</button>
+        <button class="tab-btn" data-tab="achievements">🏆 Hall of Fame</button>
+        <button class="tab-btn" data-tab="gallery">📸 Gallery Photos</button>
+        <button class="tab-btn" data-tab="apps">📥 Applications</button>
+        <button class="tab-btn" data-tab="settings">⚙ Backup &amp; PIN</button>
+      </aside>
+
+      <main class="main">
+        <div class="note">
+          <strong>How publishing works on Vercel:</strong> Click <strong>Save Changes</strong> to preview instantly on this browser. To publish your edits publicly for every visitor, click <strong>Export site-config.json</strong> and upload that single file to your GitHub repo!
+        </div>
+
+        <!-- TAB: HERO & VIDEO -->
+        <div class="pane active" id="tab-hero">
+          <div class="card">
+            <h2>Hero Section &amp; Branding</h2>
+            <p class="muted">Edit the logo, headline ("Build Robots. Master AI. Conquer the World."), Bangla subtitle, description &amp; school link.</p>
+            <div class="grid2">
+              <div>
+                <label>Club Logo (path or upload)</label>
+                <input id="hLogo" type="text" />
+                <input id="hLogoFile" type="file" accept="image/*" style="margin-top:6px;font-size:0.8rem;" />
+              </div>
+              <div>
+                <label>School Website URL</label>
+                <input id="hSchoolUrl" type="text" />
+              </div>
+              <div style="grid-column:1/-1;">
+                <label>Hero Headline (HTML allowed, e.g. &lt;br/&gt;)</label>
+                <textarea id="hTitle"></textarea>
+              </div>
+              <div style="grid-column:1/-1;">
+                <label>Bangla Subtitle</label>
+                <input id="hBn" type="text" />
+              </div>
+              <div style="grid-column:1/-1;">
+                <label>Hero Description</label>
+                <textarea id="hDesc"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Stats Strip (4 Cards)</h2>
+            <div class="grid4" id="statsEditor"></div>
+          </div>
+
+          <div class="card">
+            <h2>Recruitment Video (YouTube Embed)</h2>
+            <p class="muted">Paste any YouTube video link (e.g. <code>https://youtu.be/VIDEO_ID</code> or <code>https://www.youtube.com/watch?v=VIDEO_ID</code>). Leave empty to show "Coming Soon on YouTube!"</p>
+            <label>YouTube Video URL</label>
+            <input id="vYoutube" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+        </div>
+
+        <!-- TAB: COMMITTEE -->
+        <div class="pane" id="tab-committee">
+          <div class="card">
+            <h2>Club President 2027</h2>
+            <div class="grid2">
+              <div>
+                <label>President Name</label>
+                <input id="pName" type="text" />
+              </div>
+              <div>
+                <label>Role Badge</label>
+                <input id="pRole" type="text" />
+              </div>
+              <div style="grid-column:1/-1;">
+                <label>President Bio</label>
+                <textarea id="pBio"></textarea>
+              </div>
+              <div style="grid-column:1/-1;">
+                <label>President Photo (URL/path or upload image)</label>
+                <input id="pPhoto" type="text" placeholder="Leave empty for placeholder" />
+                <input id="pPhotoFile" type="file" accept="image/*" style="margin-top:6px;font-size:0.8rem;" />
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2>Committee Members</h2>
+              <button class="btn btn-primary btn-sm" id="addMemberBtn" type="button">+ Add Member</button>
+            </div>
+            <div id="committeeList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: BUILD & MASTER -->
+        <div class="pane" id="tab-learn">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2>What You Will Build &amp; Master</h2>
+              <button class="btn btn-primary btn-sm" id="addLearnBtn" type="button">+ Add Card</button>
+            </div>
+            <div id="learnList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: HALL OF FAME -->
+        <div class="pane" id="tab-achievements">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2>Hall of Fame — Proud Achievements</h2>
+              <button class="btn btn-primary btn-sm" id="addAchBtn" type="button">+ Add Achievement</button>
+            </div>
+            <div id="achList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: GALLERY -->
+        <div class="pane" id="tab-gallery">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2>Campus &amp; Workshop Gallery</h2>
+              <button class="btn btn-primary btn-sm" id="addGalBtn" type="button">+ Add Photo</button>
+            </div>
+            <div id="galList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: APPLICATIONS -->
+        <div class="pane" id="tab-apps">
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2>Student Applications (Join NIRC 2027)</h2>
+                <p class="muted" style="margin-bottom:0;">Forms submitted in this browser appear here. To collect submissions online from every student's phone, connect Google Forms or Formspree.</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary btn-sm" id="csvBtn" type="button">⬇ Download CSV (Excel)</button>
+                <button class="btn btn-danger btn-sm" id="clearAppsBtn" type="button">Clear All</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="appsTable"></div>
+          </div>
+        </div>
+
+        <!-- TAB: SETTINGS & BACKUP -->
+        <div class="pane" id="tab-settings">
+          <div class="card">
+            <h2>Import / Export Backup</h2>
+            <p class="muted">Export <code>site-config.json</code> to publish on Vercel/GitHub, or import a saved config file.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <button class="btn btn-primary btn-sm" id="exportBtn2" type="button">⬇ Export site-config.json</button>
+              <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+                ⬆ Import JSON <input id="importFile" type="file" accept=".json" style="display:none;" />
+              </label>
+              <button class="btn btn-danger btn-sm" id="resetBtn" type="button">Reset to Default</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Change Admin Passcode</h2>
+            <p class="muted">Passcode is stored in this browser's local storage. (Note: for true multi-user server security, a backend like Supabase/Firebase can be connected later.)</p>
+            <div style="display:flex;gap:10px;max-width:360px;">
+              <input id="newPin" type="text" placeholder="New passcode" />
+              <button class="btn btn-primary btn-sm" id="savePinBtn" type="button">Update</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    const CONFIG_KEY = 'nirc_site_config_v1';
+    const APPS_KEY = 'nirc_2027_apps';
+    const PIN_KEY = 'nirc_admin_pin';
+
+    const DEFAULT_CONFIG = {
+      hero: {
+        logo: 'logos/nirc_logo_official.png',
+        schoolUrl: 'https://idealschool.edu.bd',
+        title: "Build Robots.<br/><span class='grad-text'>Master AI.</span><br/>Conquer the World.",
+        bn: 'নারায়ণগঞ্জ আইডিয়াল স্কুলের রোবটিক্স এন্ড এআই ক্লাব',
+        desc: 'Open to all students from Class 1 to 10. Learn Arduino, electronics, Robo Soccer, Sumo Robots, coding, and real-world AI projects — and represent Bangladesh on national and international stages.'
+      },
+      youtubeUrl: '',
+      stats: [
+        { num: '1–10', label: 'Classes Eligible to Join' },
+        { num: '30+', label: 'Active Club Innovators' },
+        { num: 'Workshops', label: 'Hands-On Training & Labs' },
+        { num: 'Contests', label: 'Robotics & AI Competitions' }
+      ],
+      president: {
+        role: 'Club President • 2027',
+        name: 'Announcing Soon',
+        bio: 'Leading Narayanganj Ideal School Robotics and AI Club (NIRC) 2027 — guiding students in robotics, coding, AI, and competition readiness alongside our dedicated club mentors.',
+        photo: ''
+      },
+      committee: [
+        { icon: '🤝', role: 'Vice President', name: 'Announcing Soon • 2027' },
+        { icon: '📋', role: 'General Secretary', name: 'Announcing Soon • 2027' },
+        { icon: '🛠️', role: 'Club Mentors & Tech Lead', name: 'Announcing Soon • 2027' },
+        { icon: '🎯', role: 'Event & Media Coordinator', name: 'Announcing Soon • 2027' }
+      ],
+      learn: [
+        { icon: '⚡', title: 'Arduino & Electronics', desc: 'Master microcontrollers, breadboards, motors, power systems, and practical circuit building.' },
+        { icon: '📡', title: 'Smart Sensors', desc: 'Build intelligent systems using Ultrasonic, IR, health monitoring, and environmental sensors.' },
+        { icon: '⚽', title: 'Robo Soccer & Sumo', desc: 'Design fast, battle-ready competition robots — Soccer bots, Sumo robots, and Humanoid prototypes.' },
+        { icon: '🧠', title: 'AI & Real-World Projects', desc: 'Create Rescue Bots, Medical Bots, Hydro Help, and AI solutions that solve real human problems.' },
+        { icon: '💻', title: 'Coding & Programming', desc: 'Learn C/C++ for Arduino, Python basics, logic building, and problem solving for Olympiads.' },
+        { icon: '🎓', title: 'Workshops & Seminars', desc: 'Regular hands-on sessions led by our Club President & Mentors, plus guest workshops with RoboBee Innovators and Bangladesh Robot Olympiad.' }
+      ],
+      achievements: [
+        { cat: 'intl', img: 'web_assets/img/malaysia_silver.jpg', title: 'WICE 2026 Malaysia — Silver Medal', desc: 'Won Silver Medal among 20+ countries with project Hydro Help, proudly representing Bangladesh.' },
+        { cat: 'nat', img: 'web_assets/img/firso_gold.jpg', title: 'FIRSO Robo Sumo — Gold & Italy Bound', desc: 'National Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round.' },
+        { cat: 'nat', img: 'web_assets/img/wice_national.jpg', title: 'WICE 2026 — National Champion', desc: 'Elected National Champion at WICE 2026 before advancing to the international finals in Malaysia.' },
+        { cat: 'nat', img: 'web_assets/img/nrc26_stage.jpg', title: 'NRC-26 (IUBAT) — Champion', desc: 'Captured the championship trophy at the National Robotics Championship 2026 hosted at IUBAT.' },
+        { cat: 'nat', img: 'web_assets/img/gregory_sharktank.jpg', title: 'Gregory Carnival — Mini Shark Tank', desc: 'Won Champion title in both the carnival robotics challenge and the Mini Shark Tank innovation pitch.' },
+        { cat: 'div', img: 'web_assets/img/giasuddin_stage.jpg', title: 'Giasuddin Carnival — 3× Champion', desc: 'Achieved a historic hat-trick championship from 2024 to 2026 in the divisional project category.' }
+      ],
+      gallery: [
+        { img: 'web_assets/img/school_gate.jpg', cap: 'NIS Campus' },
+        { img: 'web_assets/img/bdro_workshop.jpg', cap: 'BdRO Workshop' },
+        { img: 'web_assets/img/robobee_seminar.jpg', cap: 'RoboBee Seminar' },
+        { img: 'web_assets/img/hands_on_arduino.jpg', cap: 'Arduino Lab' },
+        { img: 'web_assets/img/rescue_medical_pitch.jpg', cap: 'Rescue & Medical Bots' },
+        { img: 'web_assets/img/robots_lineup.jpg', cap: 'Robots Lineup' },
+        { img: 'web_assets/img/divisional_trophies.jpg', cap: 'Hat-Trick Trophies' },
+        { img: 'web_assets/img/malaysia_friends1.jpg', cap: 'Malaysia Friends' },
+        { img: 'web_assets/img/science_fair_team.jpg', cap: 'Science Fair Team' },
+        { img: 'web_assets/img/iro_banner_students.jpg', cap: 'IRO Open 2026' },
+        { img: 'web_assets/img/firso_team.jpg', cap: 'FIRSO Team' },
+        { img: 'web_assets/img/nirc_big_group.jpg', cap: 'NIRC Family' }
+      ]
+    };
+
+    let CFG = structuredClone(DEFAULT_CONFIG);
+    try {
+      const saved = localStorage.getItem(CONFIG_KEY);
+      if (saved) CFG = Object.assign(structuredClone(DEFAULT_CONFIG), JSON.parse(saved));
+    } catch (_) {}
+
+    const toast = msg => {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    };
+
+    const readImageFile = (file, cb) => {
+      const r = new FileReader();
+      r.onload = () => cb(r.result);
+      r.readAsDataURL(file);
+    };
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pin = localStorage.getItem(PIN_KEY) || 'NIRC2027';
+      if (document.getElementById('pinInput').value === pin) {
+        document.getElementById('loginWrap').style.display = 'none';
+        document.getElementById('adminApp').style.display = 'block';
+        renderAll();
+      } else {
+        document.getElementById('loginErr').textContent = 'Incorrect passcode. (Default: NIRC2027)';
+      }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => location.reload());
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function renderAll() {
+      // Hero
+      document.getElementById('hLogo').value = CFG.hero.logo;
+      document.getElementById('hSchoolUrl').value = CFG.hero.schoolUrl;
+      document.getElementById('hTitle').value = CFG.hero.title;
+      document.getElementById('hBn').value = CFG.hero.bn;
+      document.getElementById('hDesc').value = CFG.hero.desc;
+      document.getElementById('vYoutube').value = CFG.youtubeUrl || '';
+
+      // Stats
+      document.getElementById('statsEditor').innerHTML = CFG.stats.map((s, i) => `
+        <div style="background:rgba(6,9,24,0.55);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          <label>Stat ${i+1} Value</label><input data-stat-num="${i}" value="${s.num}" style="margin-bottom:8px;" />
+          <label>Label</label><input data-stat-lbl="${i}" value="${s.label}" />
+        </div>`).join('');
+
+      // President
+      document.getElementById('pName').value = CFG.president.name;
+      document.getElementById('pRole').value = CFG.president.role;
+      document.getElementById('pBio').value = CFG.president.bio;
+      document.getElementById('pPhoto').value = CFG.president.photo || '';
+
+      // Committee
+      document.getElementById('committeeList').innerHTML = CFG.committee.map((m, i) => `
+        <div class="item-row" style="grid-template-columns:70px 1fr auto;">
+          <input data-cm-icon="${i}" value="${m.icon}" style="text-align:center;font-size:1.3rem;" />
+          <div class="grid2">
+            <div><label>Role</label><input data-cm-role="${i}" value="${m.role}" /></div>
+            <div><label>Name / Status</label><input data-cm-name="${i}" value="${m.name}" /></div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="CFG.committee.splice(${i},1);renderAll();">Delete</button>
+        </div>`).join('');
+
+      // Learn
+      document.getElementById('learnList').innerHTML = CFG.learn.map((l, i) => `
+        <div class="item-row" style="grid-template-columns:70px 1fr auto;">
+          <input data-ln-icon="${i}" value="${l.icon}" style="text-align:center;font-size:1.3rem;" />
+          <div style="display:grid;gap:8px;">
+            <input data-ln-title="${i}" value="${l.title}" />
+            <textarea data-ln-desc="${i}">${l.desc}</textarea>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="CFG.learn.splice(${i},1);renderAll();">Delete</button>
+        </div>`).join('');
+
+      // Achievements
+      document.getElementById('achList').innerHTML = CFG.achievements.map((a, i) => `
+        <div class="item-row">
+          <img src="${a.img}" alt="" />
+          <div style="display:grid;gap:8px;">
+            <div class="grid2">
+              <input data-ac-title="${i}" value="${a.title}" />
+              <select data-ac-cat="${i}">
+                <option value="intl" ${a.cat==='intl'?'selected':''}>International</option>
+                <option value="nat" ${a.cat==='nat'?'selected':''}>National</option>
+                <option value="div" ${a.cat==='div'?'selected':''}>Divisional</option>
+              </select>
+            </div>
+            <textarea data-ac-desc="${i}">${a.desc}</textarea>
+            <div class="grid2">
+              <input data-ac-img="${i}" value="${a.img}" placeholder="Image path or URL" />
+              <input type="file" accept="image/*" onchange="if(this.files[0]) readImageFile(this.files[0], d => { CFG.achievements[${i}].img = d; renderAll(); })" style="font-size:0.78rem;" />
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="CFG.achievements.splice(${i},1);renderAll();">Delete</button>
+        </div>`).join('');
+
+      // Gallery
+      document.getElementById('galList').innerHTML = CFG.gallery.map((g, i) => `
+        <div class="item-row">
+          <img src="${g.img}" alt="" />
+          <div class="grid2">
+            <div><label>Caption</label><input data-gl-cap="${i}" value="${g.cap}" /></div>
+            <div>
+              <label>Image Path / Upload</label>
+              <input data-gl-img="${i}" value="${g.img}" />
+              <input type="file" accept="image/*" onchange="if(this.files[0]) readImageFile(this.files[0], d => { CFG.gallery[${i}].img = d; renderAll(); })" style="margin-top:4px;font-size:0.76rem;" />
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="CFG.gallery.splice(${i},1);renderAll();">Delete</button>
+        </div>`).join('');
+
+      renderApps();
+    }
+
+    function renderApps() {
+      const list = JSON.parse(localStorage.getItem(APPS_KEY) || '[]');
+      const wrap = document.getElementById('appsTable');
+      if (!list.length) {
+        wrap.innerHTML = '<p class="muted">No student applications stored in this browser yet.</p>';
+        return;
+      }
+      wrap.innerHTML = `<table><thead><tr><th>Name</th><th>Class / Roll</th><th>Phone</th><th>Email</th><th>Submitted Form?</th><th>Interests</th><th>Note</th></tr></thead><tbody>` +
+        list.map(a => `<tr><td><strong>${a.name}</strong></td><td>Class ${a.cls} (${a.roll || 'N/A'})</td><td>${a.phone || a.contact || '-'}</td><td>${a.email || '-'}</td><td>${a.submitted || '-'}</td><td>${a.tracks || '-'}</td><td>${a.note || '-'}</td></tr>`).join('') +
+        `</tbody></table>`;
+    }
+
+    function collectAndSave() {
+      CFG.hero.logo = document.getElementById('hLogo').value.trim();
+      CFG.hero.schoolUrl = document.getElementById('hSchoolUrl').value.trim();
+      CFG.hero.title = document.getElementById('hTitle').value;
+      CFG.hero.bn = document.getElementById('hBn').value;
+      CFG.hero.desc = document.getElementById('hDesc').value;
+      CFG.youtubeUrl = document.getElementById('vYoutube').value.trim();
+
+      document.querySelectorAll('[data-stat-num]').forEach(el => CFG.stats[+el.dataset.statNum].num = el.value);
+      document.querySelectorAll('[data-stat-lbl]').forEach(el => CFG.stats[+el.dataset.statLbl].label = el.value);
+
+      CFG.president.name = document.getElementById('pName').value;
+      CFG.president.role = document.getElementById('pRole').value;
+      CFG.president.bio = document.getElementById('pBio').value;
+      CFG.president.photo = document.getElementById('pPhoto').value.trim();
+
+      document.querySelectorAll('[data-cm-icon]').forEach(el => CFG.committee[+el.dataset.cmIcon].icon = el.value);
+      document.querySelectorAll('[data-cm-role]').forEach(el => CFG.committee[+el.dataset.cmRole].role = el.value);
+      document.querySelectorAll('[data-cm-name]').forEach(el => CFG.committee[+el.dataset.cmName].name = el.value);
+
+      document.querySelectorAll('[data-ln-icon]').forEach(el => CFG.learn[+el.dataset.lnIcon].icon = el.value);
+      document.querySelectorAll('[data-ln-title]').forEach(el => CFG.learn[+el.dataset.lnTitle].title = el.value);
+      document.querySelectorAll('[data-ln-desc]').forEach(el => CFG.learn[+el.dataset.lnDesc].desc = el.value);
+
+      document.querySelectorAll('[data-ac-title]').forEach(el => CFG.achievements[+el.dataset.acTitle].title = el.value);
+      document.querySelectorAll('[data-ac-cat]').forEach(el => CFG.achievements[+el.dataset.acCat].cat = el.value);
+      document.querySelectorAll('[data-ac-desc]').forEach(el => CFG.achievements[+el.dataset.acDesc].desc = el.value);
+      document.querySelectorAll('[data-ac-img]').forEach(el => CFG.achievements[+el.dataset.acImg].img = el.value);
+
+      document.querySelectorAll('[data-gl-cap]').forEach(el => CFG.gallery[+el.dataset.glCap].cap = el.value);
+      document.querySelectorAll('[data-gl-img]').forEach(el => CFG.gallery[+el.dataset.glImg].img = el.value);
+
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(CFG));
+      toast('Saved! Open index.html to preview ✓');
+    }
+
+    document.getElementById('hLogoFile').addEventListener('change', e => {
+      if (e.target.files[0]) readImageFile(e.target.files[0], d => { document.getElementById('hLogo').value = d; collectAndSave(); });
+    });
+    document.getElementById('pPhotoFile').addEventListener('change', e => {
+      if (e.target.files[0]) readImageFile(e.target.files[0], d => { document.getElementById('pPhoto').value = d; collectAndSave(); });
+    });
+
+    document.getElementById('saveAllBtn').addEventListener('click', collectAndSave);
+    document.getElementById('addMemberBtn').addEventListener('click', () => { collectAndSave(); CFG.committee.push({ icon: '⭐', role: 'New Role', name: 'Member Name' }); renderAll(); });
+    document.getElementById('addLearnBtn').addEventListener('click', () => { collectAndSave(); CFG.learn.push({ icon: '🚀', title: 'New Topic', desc: 'Description here.' }); renderAll(); });
+    document.getElementById('addAchBtn').addEventListener('click', () => { collectAndSave(); CFG.achievements.unshift({ cat: 'nat', img: 'web_assets/img/divisional_trophies.jpg', title: 'New Achievement', desc: 'Achievement details here.' }); renderAll(); });
+    document.getElementById('addGalBtn').addEventListener('click', () => { collectAndSave(); CFG.gallery.unshift({ img: 'web_assets/img/nirc_big_group.jpg', cap: 'New Photo' }); renderAll(); });
+
+    function exportConfig() {
+      collectAndSave();
+      const blob = new Blob([JSON.stringify(CFG, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'site-config.json'; a.click();
+      toast('Exported site-config.json ✓');
+    }
+    document.getElementById('exportBtn').addEventListener('click', exportConfig);
+    document.getElementById('exportBtn2').addEventListener('click', exportConfig);
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          CFG = Object.assign(structuredClone(DEFAULT_CONFIG), JSON.parse(r.result));
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(CFG));
+          renderAll(); toast('Imported config ✓');
+        } catch (_) { alert('Invalid JSON file.'); }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Reset all edits back to default?')) return;
+      localStorage.removeItem(CONFIG_KEY);
+      CFG = structuredClone(DEFAULT_CONFIG);
+      renderAll(); toast('Reset to defaults');
+    });
+
+    document.getElementById('savePinBtn').addEventListener('click', () => {
+      const np = document.getElementById('newPin').value.trim();
+      if (np.length < 4) return alert('Passcode must be at least 4 characters.');
+      localStorage.setItem(PIN_KEY, np);
+      document.getElementById('newPin').value = '';
+      toast('Passcode updated ✓');
+    });
+
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      const list = JSON.parse(localStorage.getItem(APPS_KEY) || '[]');
+      if (!list.length) return alert('No applications to export.');
+      const rows = [['Name','Class','Roll','Phone','Email','SubmittedToAuthority','Interests','Note','Date']];
+      list.forEach(a => rows.push([a.name, a.cls, a.roll, a.phone || a.contact || '', a.email || '', a.submitted || '', a.tracks || '', a.note || '', a.at || '']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'nirc-2027-applications.csv'; a.click();
+    });
+
+    document.getElementById('clearAppsBtn').addEventListener('click', () => {
+      if (!confirm('Clear all saved applications from this browser?')) return;
+      localStorage.removeItem(APPS_KEY); renderApps(); toast('Cleared applications');
+    });
+  </script>
+</body>
+</html>
