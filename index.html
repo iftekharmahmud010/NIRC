@@ -160,14 +160,71 @@
       position: relative; width: min(100%, 370px); aspect-ratio: 1 / 1;
       border-radius: 34px; padding: 14px;
       background: linear-gradient(145deg, rgba(34,211,238,0.22), rgba(139,92,246,0.18), rgba(236,72,153,0.22));
-      border: 1px solid rgba(255,255,255,0.20);
-      box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 80px rgba(139, 92, 246, 0.30);
-      animation: floatLogo 5.5s ease-in-out infinite;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 80px rgba(139, 92, 246, 0.34);
+      animation: floatLogo 5s ease-in-out infinite, glowLogo 3.6s ease-in-out infinite;
+      transition: transform 0.35s ease;
     }
+    .logo-orb::before {
+      content: ""; position: absolute; inset: -6px; border-radius: 38px; z-index: -1;
+      background: conic-gradient(from 0deg, #22D3EE, #8B5CF6, #EC4899, #FACC15, #22D3EE);
+      opacity: 0.65; filter: blur(14px);
+      animation: spinAura 8s linear infinite;
+    }
+    .logo-orb:hover { transform: scale(1.04) rotate(1.2deg); }
     .logo-orb img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; display: block; }
     @keyframes floatLogo {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-10px); }
+    }
+    @keyframes glowLogo {
+      0%, 100% { box-shadow: 0 30px 90px rgba(0,0,0,0.6), 0 0 55px rgba(34,211,238,0.28); }
+      50% { box-shadow: 0 34px 100px rgba(0,0,0,0.65), 0 0 90px rgba(236,72,153,0.42); }
+    }
+    @keyframes spinAura {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Committee 2027 Section */
+    .president-card {
+      display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center;
+      background: linear-gradient(135deg, rgba(15,22,52,0.92), rgba(28,16,58,0.88));
+      border: 1px solid rgba(34,211,238,0.45);
+      border-radius: 24px; padding: 26px 30px; margin-bottom: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .pres-avatar {
+      width: 220px; height: 220px; border-radius: 22px; overflow: hidden;
+      background: linear-gradient(145deg, rgba(34,211,238,0.18), rgba(139,92,246,0.22), rgba(236,72,153,0.18));
+      border: 2px solid rgba(255,255,255,0.22);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: var(--muted); font-size: 0.85rem; gap: 8px;
+    }
+    .pres-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pres-role {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      background: var(--grad); color: #fff; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .pres-info h3 { font-size: 1.85rem; font-weight: 900; margin-bottom: 8px; }
+    .pres-info p { color: var(--muted); font-size: 0.98rem; max-width: 620px; }
+    .comm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .comm-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .comm-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+    .comm-icon {
+      width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+      background: rgba(139,92,246,0.18); border: 1px solid rgba(255,255,255,0.16);
+    }
+    .comm-card h4 { font-size: 1.02rem; margin-bottom: 4px; }
+    .comm-card p { font-size: 0.84rem; color: var(--muted); }
+    @media (max-width: 820px) {
+      .president-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .comm-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     /* Stats Strip */
@@ -418,9 +475,10 @@
         </div>
       </a>
       <ul class="nav-links" id="navLinks">
+        <li><a href="#committee" data-en="Committee" data-bn="কমিটি">Committee</a></li>
         <li><a href="#video" data-en="Video" data-bn="ভিডিও">Video</a></li>
         <li><a href="#learn" data-en="What We Build" data-bn="কী শিখবে">What We Build</a></li>
-        <li><a href="#achievements" data-en="Achievements" data-bn="অর্জন">Achievements</a></li>
+        <li><a href="#achievements" data-en="Hall of Fame" data-bn="হল অব ফেম">Hall of Fame</a></li>
         <li><a href="#gallery" data-en="Gallery" data-bn="গ্যালারি">Gallery</a></li>
         <li><a href="#join" data-en="Join 2027" data-bn="যোগ দাও">Join 2027</a></li>
       </ul>
@@ -439,18 +497,14 @@
         <div>
           <div class="hero-badge">
             <img src="web_assets/img/school_logo.jpg" alt="NIS School Logo" />
-            <span data-en="Narayanganj Ideal School • Official Club 2027" data-bn="নারায়ণগঞ্জ আইডিয়াল স্কুল • অফিসিয়াল ক্লাব ২০২৭">Narayanganj Ideal School • Official Club 2027</span>
+            <span><a href="https://idealschool.edu.bd" target="_blank" rel="noopener" style="color:#E0F2FE;text-decoration:underline;text-underline-offset:3px;" data-en="Narayanganj Ideal School" data-bn="নারায়ণগঞ্জ আইডিয়াল স্কুল">Narayanganj Ideal School</a> • <span data-en="Official Club 2027" data-bn="অফিসিয়াল ক্লাব ২০২৭">Official Club 2027</span></span>
           </div>
           <h1 data-en="Build Robots.<br/><span class='grad-text'>Master AI.</span><br/>Conquer the World." data-bn="নিজের হাতে রোবট বানাও।<br/><span class='grad-text'>AI শেখো।</span><br/>বিশ্বমঞ্চে জয় করো।">Build Robots.<br/><span class="grad-text">Master AI.</span><br/>Conquer the World.</h1>
-          <div class="hero-bn">নারায়ণগঞ্জ আইডিয়াল স্কুল রোবটিক্স এন্ড এআই ক্লাব</div>
+          <div class="hero-bn">নারায়ণগঞ্জ আইডিয়াল স্কুলের রোবটিক্স এন্ড এআই ক্লাব</div>
           <p data-en="Open to all students from Class 1 to 10. Learn Arduino, electronics, Robo Soccer, Sumo Robots, coding, and real-world AI projects — and represent Bangladesh on national and international stages." data-bn="ক্লাস ১ থেকে ১০-এর সকল শিক্ষার্থীর জন্য উন্মুক্ত। হাতে-কলমে শেখো Arduino, ইলেকট্রনিক্স, Robo Soccer, Sumo Robot, কোডিং ও আধুনিক AI প্রজেক্ট — আর জাতীয় ও আন্তর্জাতিক মঞ্চে তুলে ধরো বাংলাদেশকে।">Open to all students from Class 1 to 10. Learn Arduino, electronics, Robo Soccer, Sumo Robots, coding, and real-world AI projects — and represent Bangladesh on national and international stages.</p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="#join" data-en="Join NIRC 2027 →" data-bn="NIRC ২০২৭-এ যোগ দাও →">Join NIRC 2027 →</a>
             <a class="btn btn-outline" href="#video" data-en="▶ Watch Recruitment Video" data-bn="▶ রিক্রুটমেন্ট ভিডিও দেখো">▶ Watch Recruitment Video</a>
-          </div>
-          <div class="hero-note">
-            <span data-en="Official Page:" data-bn="অফিসিয়াল পেজ:">Official Page:</span>
-            <a href="https://facebook.com/nircfornis" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:700;text-decoration:none;">facebook.com/nircfornis</a>
           </div>
         </div>
         <div class="hero-visual">
@@ -462,14 +516,6 @@
 
       <div class="stats reveal">
         <div class="stat-card">
-          <div class="stat-num grad-text">3×</div>
-          <div class="stat-label" data-en="Hat-Trick Divisional Champion" data-bn="টানা ৩ বার বিভাগীয় চ্যাম্পিয়ন">Hat-Trick Divisional Champion</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num grad-text">20+</div>
-          <div class="stat-label" data-en="Countries • WICE Malaysia Silver" data-bn="দেশের মাঝে মালয়েশিয়ায় সিলভার">Countries • WICE Malaysia Silver</div>
-        </div>
-        <div class="stat-card">
           <div class="stat-num grad-text">1–10</div>
           <div class="stat-label" data-en="Classes Eligible to Join" data-bn="ক্লাসের সবাই যোগ দিতে পারবে">Classes Eligible to Join</div>
         </div>
@@ -477,9 +523,45 @@
           <div class="stat-num grad-text">30+</div>
           <div class="stat-label" data-en="Active Club Innovators" data-bn="সক্রিয় রোবটিক্স সদস্য">Active Club Innovators</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-num grad-text">Workshops</div>
+          <div class="stat-label" data-en="Hands-On Training &amp; Labs" data-bn="হাতে-কলমে ট্রেনিং ও ল্যাব">Hands-On Training &amp; Labs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num grad-text">Contests</div>
+          <div class="stat-label" data-en="Robotics &amp; AI Competitions" data-bn="রোবটিক্স ও AI প্রতিযোগিতা">Robotics &amp; AI Competitions</div>
+        </div>
       </div>
     </div>
   </header>
+
+  <!-- Club Committee 2027 (Right after 1 scroll!) -->
+  <section id="committee">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker" data-en="Leadership &amp; Mentors" data-bn="নেতৃত্ব ও মেন্টরবৃন্দ">Leadership &amp; Mentors</span>
+        <h2 data-en="Club Committee <span class='grad-text'>2027</span>" data-bn="ক্লাব কমিটি <span class='grad-text'>২০২৭</span>">Club Committee <span class="grad-text">2027</span></h2>
+        <p data-en="Driven by our own student leaders, president, and mentors who teach and guide every member step by step." data-bn="আমাদের নিজস্ব শিক্ষার্থী নেতৃত্ব, সভাপতি এবং মেন্টরদের তত্ত্বাবধানে প্রতিটি সদস্য হাতে-কলমে শেখে ও এগিয়ে যায়।">Driven by our own student leaders, president, and mentors who teach and guide every member step by step.</p>
+      </div>
+      <div class="president-card reveal">
+        <div class="pres-avatar">
+          <div style="font-size:2.6rem;">👨‍💼</div>
+          <span data-en="President Photo<br/>Coming Soon" data-bn="সভাপতির ছবি<br/>শীঘ্রই যুক্ত হবে">President Photo<br/>Coming Soon</span>
+        </div>
+        <div class="pres-info">
+          <span class="pres-role" data-en="Club President • 2027" data-bn="ক্লাব সভাপতি • ২০২৭">Club President • 2027</span>
+          <h3>Iftakhar Mahmood Rohan</h3>
+          <p data-en="Leading Narayanganj Ideal School Robotics and AI Club (NIRC) 2027. Personally mentoring students in robotics, coding, AI, and competition readiness alongside our dedicated club mentors." data-bn="নারায়ণগঞ্জ আইডিয়াল স্কুল রোবটিক্স এন্ড এআই ক্লাব (NIRC) ২০২৭-এর নেতৃত্ব দিচ্ছেন। আমাদের ক্লাবের দক্ষ মেন্টরদের সাথে মিলে নিজেই শিক্ষার্থীদের রোবটিক্স, কোডিং, AI ও প্রতিযোগিতার জন্য তৈরি করছেন।">Leading Narayanganj Ideal School Robotics and AI Club (NIRC) 2027. Personally mentoring students in robotics, coding, AI, and competition readiness alongside our dedicated club mentors.</p>
+        </div>
+      </div>
+      <div class="comm-grid reveal">
+        <div class="comm-card"><div class="comm-icon">🤝</div><h4 data-en="Vice President" data-bn="সহ-সভাপতি">Vice President</h4><p data-en="Announcing Soon • 2027" data-bn="শীঘ্রই ঘোষণা হবে">Announcing Soon • 2027</p></div>
+        <div class="comm-card"><div class="comm-icon">📋</div><h4 data-en="General Secretary" data-bn="সাধারণ সম্পাদক">General Secretary</h4><p data-en="Announcing Soon • 2027" data-bn="শীঘ্রই ঘোষণা হবে">Announcing Soon • 2027</p></div>
+        <div class="comm-card"><div class="comm-icon">🛠️</div><h4 data-en="Club Mentors &amp; Tech Lead" data-bn="ক্লাব মেন্টর ও টেক লিড">Club Mentors &amp; Tech Lead</h4><p data-en="Announcing Soon • 2027" data-bn="শীঘ্রই ঘোষণা হবে">Announcing Soon • 2027</p></div>
+        <div class="comm-card"><div class="comm-icon">🎯</div><h4 data-en="Event &amp; Media Coordinator" data-bn="ইভেন্ট ও মিডিয়া কো-অর্ডিনেটর">Event &amp; Media Coordinator</h4><p data-en="Announcing Soon • 2027" data-bn="শীঘ্রই ঘোষণা হবে">Announcing Soon • 2027</p></div>
+      </div>
+    </div>
+  </section>
 
   <!-- Featured Video -->
   <section id="video">
@@ -491,11 +573,11 @@
       </div>
       <div class="video-shell reveal" style="text-align:center;padding:56px 28px;">
         <img src="logos/nirc_logo_official.png" alt="NIRC Logo" style="width:128px;height:128px;border-radius:26px;border:2px solid var(--border-glow);box-shadow:0 18px 50px rgba(139,92,246,0.35);margin-bottom:20px;" />
-        <h3 style="font-size:1.65rem;font-weight:900;margin-bottom:10px;" data-en="Recruitment Video Coming Soon!" data-bn="রিক্রুটমেন্ট ভিডিও খুব শীঘ্রই আসছে!">Recruitment Video Coming Soon!</h3>
-        <p style="color:var(--muted);max-width:560px;margin:0 auto 24px;" data-en="Our full HD Bangla recruitment film is getting ready for launch. Follow our official Facebook page to watch it first!" data-bn="আমাদের Full HD বাংলা রিক্রুটমেন্ট ভিডিওটি খুব শীঘ্রই এখানে যুক্ত করা হবে। সবার আগে দেখতে আমাদের ফেসবুক পেজে যুক্ত থাকো!">Our full HD Bangla recruitment film is getting ready for launch. Follow our official Facebook page to watch it first!</p>
+        <h3 style="font-size:1.65rem;font-weight:900;margin-bottom:10px;" data-en="Recruitment Video Coming Soon on YouTube!" data-bn="রিক্রুটমেন্ট ভিডিও খুব শীঘ্রই আমাদের YouTube চ্যানেলে আসছে!">Recruitment Video Coming Soon on YouTube!</h3>
+        <p style="color:var(--muted);max-width:560px;margin:0 auto 24px;" data-en="Our full HD Bangla recruitment video is launching on our official YouTube channel soon. Stay tuned!" data-bn="আমাদের Full HD বাংলা রিক্রুটমেন্ট ভিডিওটি খুব শীঘ্রই আমাদের অফিসিয়াল YouTube চ্যানেলে আপলোড করা হবে।">Our full HD Bangla recruitment video is launching on our official YouTube channel soon. Stay tuned!</p>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-          <a class="btn btn-primary" href="https://facebook.com/nircfornis" target="_blank" rel="noopener" data-en="Follow facebook.com/nircfornis →" data-bn="facebook.com/nircfornis ফলো করো →">Follow facebook.com/nircfornis →</a>
-          <a class="btn btn-outline" href="#achievements" data-en="Explore Achievements ↓" data-bn="অর্জনগুলো দেখো ↓">Explore Achievements ↓</a>
+          <a class="btn btn-primary" href="#join" data-en="Join NIRC 2027 →" data-bn="NIRC ২০২৭-এ যোগ দাও →">Join NIRC 2027 →</a>
+          <a class="btn btn-outline" href="#achievements" data-en="Explore Hall of Fame ↓" data-bn="হল অব ফেম দেখো ↓">Explore Hall of Fame ↓</a>
         </div>
       </div>
     </div>
@@ -538,7 +620,7 @@
         <div class="learn-card">
           <div class="l-icon">🎓</div>
           <h3 data-en="Workshops &amp; Seminars" data-bn="ওয়ার্কশপ ও সেমিনার">Workshops &amp; Seminars</h3>
-          <p data-en="Regular training by Bangladesh Robot Olympiad &amp; RoboBee Innovators, plus NIS Science Fairs." data-bn="বাংলাদেশ রোবট অলিম্পিয়াড ও RoboBee Innovators-এর নিয়মিত ট্রেনিং ও স্কুল সায়েন্স ফেয়ার।">Regular training by Bangladesh Robot Olympiad &amp; RoboBee Innovators, plus NIS Science Fairs.</p>
+          <p data-en="Regular hands-on sessions led by our Club President &amp; Mentors, plus guest workshops with RoboBee Innovators and Bangladesh Robot Olympiad." data-bn="ক্লাবের সভাপতি ও মেন্টরদের নিয়মিত হাতে-কলমে ট্রেনিং, সাথে RoboBee Innovators ও বাংলাদেশ রোবট অলিম্পিয়াডের বিশেষ ওয়ার্কশপ।">Regular hands-on sessions led by our Club President &amp; Mentors, plus guest workshops with RoboBee Innovators and Bangladesh Robot Olympiad.</p>
         </div>
       </div>
     </div>
@@ -548,7 +630,7 @@
   <section id="achievements">
     <div class="container">
       <div class="sec-head reveal">
-        <span class="sec-kicker" data-en="Hall of Champions" data-bn="সাফল্যের গল্প">Hall of Champions</span>
+        <span class="sec-kicker" data-en="Hall of Fame" data-bn="হল অব ফেম">Hall of Fame</span>
         <h2 data-en="Our Club's <span class='grad-text'>Proud Achievements</span>" data-bn="আমাদের ক্লাবের শিক্ষার্থীদের <span class='grad-text'>গর্বের অর্জন</span>">Our Club's <span class="grad-text">Proud Achievements</span></h2>
         <p data-en="Our students proudly bring trophies and medals home from divisional, national, and global arenas." data-bn="বিভাগীয়, জাতীয় ও আন্তর্জাতিক মঞ্চ থেকে আমাদের ক্লাবের শিক্ষার্থীরা জিতে এনেছে অসংখ্য ট্রফি ও মেডেল।">Our students proudly bring trophies and medals home from divisional, national, and global arenas.</p>
       </div>
@@ -572,14 +654,14 @@
           </div>
         </article>
 
-        <article class="ach-card" data-cat="intl">
-          <div class="ach-img" data-cap="FIRSO Robo Sumo — Gold Medal & Qualified for Italy">
+        <article class="ach-card" data-cat="nat">
+          <div class="ach-img" data-cap="FIRSO Robo Sumo (National) — Gold Medal & Qualified for Italy">
             <img src="web_assets/img/firso_gold.jpg" alt="FIRSO Robo Sumo Gold Medal" />
-            <span class="ach-pill intl">International</span>
+            <span class="ach-pill nat">National</span>
           </div>
           <div class="ach-body">
             <h3>FIRSO Robo Sumo — Gold &amp; Italy Bound</h3>
-            <p data-en="Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round." data-bn="Robo Sumo-তে চ্যাম্পিয়ন হয়ে ইতালির আন্তর্জাতিক রাউন্ডে অংশগ্রহণের গৌরবময় যোগ্যতা অর্জন।">Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round.</p>
+            <p data-en="National Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round." data-bn="Robo Sumo জাতীয় রাউন্ডে চ্যাম্পিয়ন হয়ে ইতালির আন্তর্জাতিক রাউন্ডে অংশগ্রহণের যোগ্যতা অর্জন।">National Champion in Robo Sumo, earning qualification to represent Bangladesh at the Italy International Round.</p>
           </div>
         </article>
 
